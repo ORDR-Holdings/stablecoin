@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Methodology — Anchored or Adrift</title>
+  <meta name="description" content="Five analytical blocks: HHI concentration, peg stability, March 2023 USDC event study, dual panel regression, GARCH(1,1)." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+Pro:ital,wght@0,400;1,400;1,500&display=swap" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <header class="nav" id="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Anchored<small>or Adrift · FIN 245</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="methodology.html" class="active">Methodology</a>
+        <a href="data-lab.html">Data Lab</a>
+        <a href="software.html">Software</a>
+        <a href="downloads.html">Assets</a>
+        <a href="collaborate.html">Workspace</a>
+      </nav>
+      <a class="nav-cta" href="downloads.html">
+        <span>Download proposal</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ════════════ Page header ════════════ -->
+  <section style="padding:160px 0 60px; position:relative;">
+    <div class="container">
+      <div class="reveal" style="max-width:880px;">
+        <span class="eyebrow">Section 04 of the proposal</span>
+        <h1 class="h-display" style="margin:24px 0 22px;">Methodology.</h1>
+        <p class="lede">
+          Each block answers a discrete research question and ships a
+          single, slide-ready artifact. Estimation is done with
+          <span class="mono">statsmodels</span> and the
+          <span class="mono">arch</span> library; all errors are
+          Newey-West HAC at lag&nbsp;3 (~T<sup>1/4</sup> for T=36).
+        </p>
+      </div>
+
+      <!-- Section TOC -->
+      <div class="grid grid-5 reveal" style="margin-top:48px;">
+        <a href="#concentration" class="card" style="text-align:center; padding:18px 14px; font-size:13px; color:var(--text-1);"><div class="mono text-2" style="font-size:11px; letter-spacing:0.18em; margin-bottom:8px;">§ 4.1</div>Concentration</a>
+        <a href="#peg" class="card" style="text-align:center; padding:18px 14px; font-size:13px; color:var(--text-1);"><div class="mono text-2" style="font-size:11px; letter-spacing:0.18em; margin-bottom:8px;">§ 4.2</div>Peg stability</a>
+        <a href="#event" class="card" style="text-align:center; padding:18px 14px; font-size:13px; color:var(--text-1);"><div class="mono text-2" style="font-size:11px; letter-spacing:0.18em; margin-bottom:8px;">§ 4.3</div>Event study</a>
+        <a href="#regression" class="card" style="text-align:center; padding:18px 14px; font-size:13px; color:var(--text-1);"><div class="mono text-2" style="font-size:11px; letter-spacing:0.18em; margin-bottom:8px;">§ 4.4</div>Dual regression</a>
+        <a href="#garch" class="card" style="text-align:center; padding:18px 14px; font-size:13px; color:var(--text-1);"><div class="mono text-2" style="font-size:11px; letter-spacing:0.18em; margin-bottom:8px;">§ 4.5</div>GARCH(1,1)</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ § 4.1 Concentration ════════════ -->
+  <section id="concentration" class="section">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 0.95fr 1.05fr; gap:64px; align-items:start;">
+        <div>
+          <span class="eyebrow">§ 4.1</span>
+          <h2 class="h-section" style="margin:18px 0 22px;">Summary statistics &amp; market concentration.</h2>
+          <p class="text-1" style="font-size:15px;">
+            For each coin we report mean, median, growth rate, and
+            end-of-period market share of supply and transfer volume.
+            The Herfindahl-Hirschman Index of supply share is computed
+            monthly and plotted as a time series, testing whether the
+            market has concentrated around USDT or fragmented as new
+            entrants like PYUSD and FDUSD gained share.
+          </p>
+          <p class="text-2 mono" style="margin-top:20px; font-size:12px;">
+            HHI > 0.5 → concentrated market dominated by one issuer<br>
+            HHI < 0.25 → fragmented
+          </p>
+        </div>
+        <div>
+          <div class="eq-block reveal">
+            <div id="eq-hhi"></div>
+          </div>
+          <p class="mono text-2" style="font-size:12px; margin-top:14px; letter-spacing:0.05em;">
+            where s<sub>i,t</sub> is the supply share of coin i in month t,
+            summed across the five stablecoins in the universe.
+          </p>
+
+          <div class="card" style="margin-top:24px;">
+            <h4 class="h-card" style="margin-bottom:14px;">Empirical anchor</h4>
+            <p class="text-1" style="font-size:14px; margin:0;">
+              The reference panel shows HHI hovering near
+              <span class="mono text-asset">0.50–0.55</span> for most of the
+              window — a borderline concentrated market that
+              <span class="text-payment">tightens</span> during stress months
+              as flows consolidate into USDT.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ § 4.2 Peg stability ════════════ -->
+  <section id="peg" class="section">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 0.95fr 1.05fr; gap:64px; align-items:start;">
+        <div>
+          <span class="eyebrow">§ 4.2</span>
+          <h2 class="h-section" style="margin:18px 0 22px;">Peg stability metrics.</h2>
+          <p class="text-1" style="font-size:15px;">
+            For each coin we compute daily absolute deviation from
+            $1 and report mean, median, standard deviation, max,
+            and the count of trading days exceeding 1%. The 10
+            largest deviation days globally are ranked and
+            documented against contemporaneous market events.
+          </p>
+          <p class="text-2" style="margin-top:20px; font-size:13.5px;">
+            Distribution plotted on a <em>log scale</em>: depeg events
+            are heavy-tailed, and a linear scale flattens them
+            beyond recognition.
+          </p>
+        </div>
+        <div>
+          <div class="eq-block reveal">
+            <div id="eq-peg"></div>
+          </div>
+          <div class="grid grid-2" style="margin-top:24px; gap:14px;">
+            <div class="card">
+              <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px;">Reported per coin</div>
+              <ul class="text-1" style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.8;">
+                <li>mean(d), median(d)</li>
+                <li>std(d), max(d)</li>
+                <li>count(d &gt; 0.01)</li>
+              </ul>
+            </div>
+            <div class="card">
+              <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px;">Cross-section</div>
+              <ul class="text-1" style="margin:0; padding-left:18px; font-size:13.5px; line-height:1.8;">
+                <li>Top-10 globally ranked depeg days</li>
+                <li>Annotated against contemporaneous events</li>
+                <li>Histogram on log scale</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ § 4.3 Event study ════════════ -->
+  <section id="event" class="section">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:48px; max-width:780px;">
+        <span class="eyebrow">§ 4.3 · The cleanest natural experiment</span>
+        <h2 class="h-section" style="margin:18px 0 22px;">Event study — the March 2023 USDC depeg.</h2>
+        <p class="lede">
+          Event window <span class="mono">[E−5, E+20]</span> business days
+          around Friday <strong>10 March 2023</strong>, the day Silicon
+          Valley Bank closed and USDC issuer Circle disclosed deposit exposure.
+          The chart discriminates between
+          <span class="text-asset">flight-to-Tether</span> (USDT supply rises
+          while USDC falls) and
+          <span class="text-payment">generalized loss of confidence</span>
+          (all coins depeg in sympathy).
+        </p>
+      </div>
+
+      <div class="grid grid-3 reveal" style="gap:14px; margin-bottom:32px;">
+        <div class="card" style="border-left:3px solid var(--asset);">
+          <div class="mono text-asset" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase;">E + 0 days</div>
+          <h4 class="h-card" style="margin:10px 0;">SVB closes</h4>
+          <p class="text-1" style="font-size:13.5px; margin:0;">Friday 10 March 2023. Circle holds $3.3B of reserves at SVB. USDC trades 87¢ briefly over the weekend.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--payment);">
+          <div class="mono text-payment" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase;">E + 2 days</div>
+          <h4 class="h-card" style="margin:10px 0;">Circle announces full backing</h4>
+          <p class="text-1" style="font-size:13.5px; margin:0;">Sunday 12 March. Circle confirms reserves accessible Monday morning. Peg begins to repair.</p>
+        </div>
+        <div class="card" style="border-left:3px solid var(--pos);">
+          <div class="mono text-pos" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase;">E + 7 days</div>
+          <h4 class="h-card" style="margin:10px 0;">Redemption normalization</h4>
+          <p class="text-1" style="font-size:13.5px; margin:0;">Friday 17 March. USDC redemptions and minting back online. The event window closes 13 business days later.</p>
+        </div>
+      </div>
+
+      <div class="eq-block reveal">
+        <div id="eq-event"></div>
+      </div>
+      <p class="mono text-2" style="font-size:12px; margin-top:14px; letter-spacing:0.05em;">
+        Cumulative absolute deviation CAD<sub>t</sub> tracks how far each
+        coin drifted across the window. The asymmetry between USDC and
+        USDT around E+0 is the headline visual.
+      </p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ § 4.4 Dual regression ════════════ -->
+  <section id="regression" class="section" style="position:relative;">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:48px; max-width:880px;">
+        <span class="eyebrow">§ 4.4 · The central result</span>
+        <h2 class="h-section" style="margin:18px 0 22px;">Dual-specification panel regression.</h2>
+        <p class="lede">
+          Two parallel specifications, one per stablecoin function. Same
+          design matrix; different dependent variable. The
+          economically interesting comparison is the
+          <em>sign and magnitude</em> of β₂ (VIX) and β₃ (T-bill yield)
+          across the two regressions.
+        </p>
+      </div>
+
+      <div class="grid grid-2 reveal" style="gap:0; border:1px solid var(--hairline); border-radius:var(--r-xl); overflow:hidden;">
+        <div style="padding:40px; border-right:1px solid var(--hairline); background:radial-gradient(ellipse at 30% 30%, rgba(34,211,238,0.06), transparent);">
+          <span class="pill pill-asset">Asset side · Store of value</span>
+          <h3 class="h-card" style="margin:18px 0 8px; font-size:22px;">Δ log Market Capitalization</h3>
+          <p class="text-2" style="font-size:13px; margin-bottom:24px;">Monthly supply growth of coin i in month t.</p>
+          <div class="eq-block">
+            <div id="eq-asset"></div>
+          </div>
+        </div>
+        <div style="padding:40px; background:radial-gradient(ellipse at 70% 70%, rgba(251,191,36,0.06), transparent);">
+          <span class="pill pill-payment">Payment side · Medium of exchange</span>
+          <h3 class="h-card" style="margin:18px 0 8px; font-size:22px;">Δ log Transfer Volume</h3>
+          <p class="text-2" style="font-size:13px; margin-bottom:24px;">Monthly 24-hour transaction volume of coin i in month t.</p>
+          <div class="eq-block">
+            <div id="eq-payment"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-3 reveal" style="margin-top:36px; gap:14px;">
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px;">Coefficient</div>
+          <h4 class="h-card" style="margin:0 0 6px;">β₁ · BTC return</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">Expected to load positively on volume and weakly on supply — proxies crypto-market activity.</p>
+        </div>
+        <div class="card" style="border-color:rgba(34,211,238,0.4);">
+          <div class="mono text-asset" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px;">Coefficient · key</div>
+          <h4 class="h-card" style="margin:0 0 6px;">β₂ · VIX</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">Asset side: <span class="text-pos">expected positive</span> (risk-off flow into stablecoins). Payment side: expected null.</p>
+        </div>
+        <div class="card" style="border-color:rgba(251,191,36,0.4);">
+          <div class="mono text-payment" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:8px;">Coefficient · key</div>
+          <h4 class="h-card" style="margin:0 0 6px;">β₃ · DTB3</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">Asset side: <span class="text-neg">expected negative</span> (T-bill yield is the opportunity cost). Payment side: ambiguous.</p>
+        </div>
+      </div>
+
+      <p class="text-2 mono reveal" style="font-size:12px; margin-top:28px; letter-spacing:0.05em;">
+        Estimation: <span class="text-1">statsmodels OLS</span> with stablecoin fixed effects (dummy encoded, drop one to avoid singular design),
+        Newey-West HAC standard errors at lag&nbsp;3.
+        Reporting: R², adjusted R², F-statistic, per-coefficient p-values.
+      </p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ § 4.5 GARCH ════════════ -->
+  <section id="garch" class="section">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 0.95fr 1.05fr; gap:64px; align-items:start;">
+        <div>
+          <span class="eyebrow">§ 4.5 · The closing visualization</span>
+          <h2 class="h-section" style="margin:18px 0 22px;">GARCH(1,1) on peg deviations.</h2>
+          <p class="text-1" style="font-size:15px;">
+            For USDT and USDC — the longest-running and most liquid
+            coins — we fit a GARCH(1,1) model to the daily deviation
+            series using the <span class="mono">arch</span> library.
+            Persistence <span class="mono">(α + β)</span> close to
+            <span class="mono">1</span> indicates that depeg shocks are
+            long-lived: a stress event today leaves volatility
+            elevated for weeks.
+          </p>
+          <p class="text-2" style="margin-top:20px; font-size:13.5px;">
+            The conditional-volatility series σ<sub>t</sub> is overlaid
+            with the deterministic crisis indicator — closing
+            visualization of the deck.
+          </p>
+        </div>
+        <div>
+          <div class="eq-block reveal">
+            <div id="eq-garch-1"></div>
+          </div>
+          <div class="eq-block reveal" style="margin-top:14px;">
+            <div id="eq-garch-2"></div>
+          </div>
+          <div class="card" style="margin-top:24px;">
+            <h4 class="h-card" style="margin-bottom:14px;">Crisis dummy</h4>
+            <p class="text-1" style="font-size:13.5px; margin:0;">
+              Deterministic flag: any calendar month containing a day
+              with price deviation greater than 1% from $1 is flagged.
+              No model fits a model — it is constructed before any
+              regression touches the data.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ Reproducibility ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:32px;">
+        <span class="eyebrow">§ 5 · Reproducibility</span>
+        <h2 class="h-section" style="margin-top:18px;">From raw API to final figure.</h2>
+      </div>
+      <div class="grid grid-4 reveal">
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:14px;">Stack</div>
+          <h4 class="h-card" style="margin:0 0 8px;">Python 3.11</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">pandas · numpy · statsmodels · arch · matplotlib · requests · pyarrow. All versions pinned.</p>
+        </div>
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:14px;">Ingestion</div>
+          <h4 class="h-card" style="margin:0 0 8px;">Three free APIs</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">CoinGecko · DefiLlama · FRED. No enterprise contracts on the critical path.</p>
+        </div>
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:14px;">Runtime</div>
+          <h4 class="h-card" style="margin:0 0 8px;">&lt; 5 minutes</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">End-to-end from raw API call to final 300-DPI PNG once caches are warm.</p>
+        </div>
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:14px;">Output</div>
+          <h4 class="h-card" style="margin:0 0 8px;">Slide-ready</h4>
+          <p class="text-1" style="font-size:13px; margin:0;">CSV + Excel regression tables · 300-DPI matplotlib figures · speaker notes per slide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ CTA ════════════ -->
+  <section class="section">
+    <div class="container">
+      <div class="card reveal" style="padding:56px; text-align:center; background:linear-gradient(180deg, rgba(34,211,238,0.06), rgba(251,191,36,0.04));">
+        <span class="eyebrow">Next</span>
+        <h2 class="h-display" style="margin:20px 0 16px;">See the methodology in motion.</h2>
+        <p class="lede" style="margin: 0 auto 32px;">
+          Each block above renders as an interactive chart in the Data Lab —
+          live HHI, the USDC depeg window, the dual regression coefficient
+          table, and the GARCH conditional-volatility overlay.
+        </p>
+        <a href="data-lab.html" class="btn btn-asset btn-arrow">Open the Data Lab</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Anchored or Adrift<small>FIN 245 · UCI Paul Merage</small></span>
+          </a>
+        </div>
+        <div>
+          <h5>Research</h5>
+          <a href="methodology.html">Methodology</a>
+          <a href="data-lab.html">Data Lab</a>
+          <a href="software.html">Software</a>
+        </div>
+        <div>
+          <h5>Workspace</h5>
+          <a href="collaborate.html">Team space</a>
+          <a href="downloads.html">Assets</a>
+        </div>
+        <div>
+          <h5>Sources</h5>
+          <a href="https://www.coingecko.com/api" target="_blank" rel="noopener">CoinGecko ↗</a>
+          <a href="https://defillama.com/docs/api" target="_blank" rel="noopener">DefiLlama ↗</a>
+          <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 · FIN 245 Group Project · UCI Paul Merage School of Business</span>
+        <span>Built for academic research · Single-spaced for working use</span>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="js/main.js"></script>
+  <script>
+    window.addEventListener('load', () => {
+      if (!window.katex) return;
+      const render = (id, tex, displayMode = true) => {
+        const el = document.getElementById(id);
+        if (el) katex.render(tex, el, { displayMode, throwOnError: false });
+      };
+      render('eq-hhi',     'HHI_{t} = \\sum_{i=1}^{5} s_{i,t}^{\\,2}');
+      render('eq-peg',     'd_{i,t} = \\bigl| P_{i,t} - 1 \\bigr|');
+      render('eq-event',   'CAD_{t} = \\sum_{s \\le t} \\bigl| P_{s} - 1 \\bigr|, \\quad t \\in [E-5,\\, E+20]');
+      render('eq-asset',   '\\Delta \\log \\mathrm{Mcap}_{i,t} = \\alpha + \\beta_{1} \\, \\mathrm{BTC}^{\\mathrm{ret}}_{t} + \\beta_{2}\\, \\mathrm{VIX}_{t} + \\beta_{3}\\, \\mathrm{DTB3}_{t} + \\beta_{4} \\, \\mathbb{1}_{\\mathrm{Crisis}_{t}} + \\gamma_{i} + \\varepsilon_{i,t}');
+      render('eq-payment', '\\Delta \\log \\mathrm{Vol}_{i,t} = \\alpha + \\beta_{1} \\, \\mathrm{BTC}^{\\mathrm{ret}}_{t} + \\beta_{2}\\, \\mathrm{VIX}_{t} + \\beta_{3}\\, \\mathrm{DTB3}_{t} + \\beta_{4} \\, \\mathbb{1}_{\\mathrm{Crisis}_{t}} + \\gamma_{i} + \\varepsilon_{i,t}');
+      render('eq-garch-1', 'd_{t} = \\mu + \\varepsilon_{t}, \\quad \\varepsilon_{t} \\sim \\mathcal{N}(0, \\sigma^{2}_{t})');
+      render('eq-garch-2', '\\sigma^{2}_{t} = \\omega + \\alpha \\, \\varepsilon^{2}_{t-1} + \\beta \\, \\sigma^{2}_{t-1}');
+    });
+  </script>
+</body>
+</html>

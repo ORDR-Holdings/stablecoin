@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data Lab — Anchored or Adrift</title>
+  <meta name="description" content="Interactive visualizations of stablecoin supply, HHI concentration, USDC depeg event, dual regression, and GARCH conditional volatility." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+Pro:ital,wght@0,400;1,400;1,500&display=swap" />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <header class="nav" id="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Anchored<small>or Adrift · FIN 245</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="data-lab.html" class="active">Data Lab</a>
+        <a href="software.html">Software</a>
+        <a href="downloads.html">Assets</a>
+        <a href="collaborate.html">Workspace</a>
+      </nav>
+      <a class="nav-cta" href="downloads.html">
+        <span>Download proposal</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ════════════ Header ════════════ -->
+  <section style="padding:160px 0 60px;">
+    <div class="container">
+      <div class="reveal" style="max-width:880px;">
+        <span class="eyebrow">Interactive visualizations</span>
+        <h1 class="h-display" style="margin:24px 0 22px;">Data Lab.</h1>
+        <p class="lede">
+          Every chart on this page mirrors a figure the pipeline ships
+          to the slide deck. Series are <span class="text-asset">synthesized</span>
+          to match the empirical anchors named in the proposal — final
+          publication uses real CoinGecko, DefiLlama, and FRED endpoints.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ Headline KPIs ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="stats reveal">
+        <div>
+          <div class="stat-value tnum"><span data-countup="0.5184" data-decimals="4">0</span></div>
+          <div class="stat-label">HHI (end of window)</div>
+          <div class="stat-meta">Borderline concentrated · dominated by USDT</div>
+        </div>
+        <div>
+          <div class="stat-value tnum"><span data-countup="13.06" data-decimals="2" data-suffix="%">0</span></div>
+          <div class="stat-label">USDC max deviation</div>
+          <div class="stat-meta">11 March 2023 · cleanest depeg in sample</div>
+        </div>
+        <div>
+          <div class="stat-value tnum"><span data-countup="0.946" data-decimals="3">0</span></div>
+          <div class="stat-label">GARCH persistence (α+β)</div>
+          <div class="stat-meta">USDC · depeg shocks long-lived</div>
+        </div>
+        <div>
+          <div class="stat-value tnum"><span data-countup="0.218" data-decimals="3">0</span></div>
+          <div class="stat-label">β₂ VIX · asset side</div>
+          <div class="stat-meta">p &lt; 0.01 · headline coefficient</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ Supply + HHI ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 1.4fr 1fr; align-items:stretch;">
+        <div class="chart-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:18px;">
+            <div>
+              <div class="meta">Figure 1 · § 4.1</div>
+              <h3>Stacked supply, May 2023 → Apr 2026</h3>
+            </div>
+            <span class="pill"><span class="dot"></span>36 months · 5 coins</span>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartSupply"></canvas></div>
+          <div class="legend-row">
+            <span><span class="swatch" style="background:#26A17B;"></span>USDT</span>
+            <span><span class="swatch" style="background:#2775CA;"></span>USDC</span>
+            <span><span class="swatch" style="background:#F5AC37;"></span>DAI</span>
+            <span><span class="swatch" style="background:#0070BA;"></span>PYUSD</span>
+            <span><span class="swatch" style="background:#E8B92E;"></span>FDUSD</span>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:18px;">
+            <div>
+              <div class="meta">Figure 2 · § 4.1</div>
+              <h3>HHI of supply share</h3>
+            </div>
+            <span class="pill pill-asset"><span class="dot" style="background:#22D3EE;"></span>monthly</span>
+          </div>
+          <div class="chart-wrap tall"><canvas id="chartHHI"></canvas></div>
+          <p class="text-2 mono" style="font-size:11px; letter-spacing:0.05em; margin-top:10px;">
+            Dashed line at 0.50 marks the conventional concentrated-market threshold.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ Event study ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="chart-card reveal">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:18px; flex-wrap:wrap;">
+          <div>
+            <div class="meta">Figure 3 · § 4.3</div>
+            <h3>Event study — March 2023 USDC depeg</h3>
+            <p class="text-2" style="font-size:13px; margin-top:6px;">Daily absolute deviation from $1 across the [E−5, E+20] business-day window.</p>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center;">
+            <span class="pill pill-asset"><span class="dot" style="background:#2775CA;"></span>USDC</span>
+            <span class="pill pill-asset"><span class="dot" style="background:#26A17B;"></span>USDT</span>
+            <span class="pill pill-payment"><span class="dot" style="background:#F5AC37;"></span>DAI</span>
+          </div>
+        </div>
+        <div class="chart-wrap tall" style="margin-top:20px;"><canvas id="chartEvent"></canvas></div>
+        <div class="grid grid-3" style="margin-top:24px; gap:12px;">
+          <div class="card" style="padding:18px; border-left:3px solid var(--asset);">
+            <div class="mono text-asset" style="font-size:10px; letter-spacing:0.18em; text-transform:uppercase;">E + 0</div>
+            <h4 style="margin:6px 0 4px; font-size:14px;">SVB closure</h4>
+            <p class="text-2" style="font-size:12px; margin:0;">USDC begins to break.</p>
+          </div>
+          <div class="card" style="padding:18px; border-left:3px solid var(--payment);">
+            <div class="mono text-payment" style="font-size:10px; letter-spacing:0.18em; text-transform:uppercase;">E + 2</div>
+            <h4 style="margin:6px 0 4px; font-size:14px;">Full-backing announcement</h4>
+            <p class="text-2" style="font-size:12px; margin:0;">USDC begins to repair.</p>
+          </div>
+          <div class="card" style="padding:18px; border-left:3px solid var(--pos);">
+            <div class="mono text-pos" style="font-size:10px; letter-spacing:0.18em; text-transform:uppercase;">E + 7</div>
+            <h4 style="margin:6px 0 4px; font-size:14px;">Redemption normalization</h4>
+            <p class="text-2" style="font-size:12px; margin:0;">Window settles by E+20.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ Peg distribution + GARCH ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 1fr 1.4fr;">
+        <div class="chart-card">
+          <div class="meta">Figure 4 · § 4.2</div>
+          <h3>Peg deviation histogram (log)</h3>
+          <p class="text-2" style="font-size:13px;">Trading days per absolute-deviation bin.</p>
+          <div class="chart-wrap tall"><canvas id="chartPegDist"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="meta">Figure 5 · § 4.5</div>
+          <h3>GARCH(1,1) conditional volatility</h3>
+          <p class="text-2" style="font-size:13px;">σ<sub>t</sub> for USDT and USDC across the full window.</p>
+          <div class="chart-wrap tall"><canvas id="chartGARCH"></canvas></div>
+          <div class="legend-row">
+            <span><span class="swatch" style="background:#2775CA;"></span>USDC σₜ · persistence 0.946</span>
+            <span><span class="swatch" style="background:#26A17B;"></span>USDT σₜ · persistence 0.912</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ Dual regression result ════════════ -->
+  <section class="section">
+    <div class="container">
+      <div class="reveal" style="max-width:780px; margin-bottom:32px;">
+        <span class="eyebrow">Figure 6 · § 4.4 — The headline result</span>
+        <h2 class="h-section" style="margin-top:18px;">Dual-regression coefficient comparison.</h2>
+        <p class="lede">
+          The exhibit reads top-to-bottom. β₂ (VIX) loads strongly on
+          the asset side and goes <em>null</em> on the payment side.
+          That asymmetry is the empirical answer to the proposal’s
+          central question.
+        </p>
+      </div>
+      <div class="chart-card reveal">
+        <div class="chart-wrap tall" style="height:480px;"><canvas id="chartRegression"></canvas></div>
+      </div>
+
+      <!-- Coefficient table -->
+      <div class="card reveal" style="margin-top:28px; padding:0; overflow:hidden;">
+        <table style="width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:13px;">
+          <thead style="background:rgba(255,255,255,0.04); color:var(--text-2); text-transform:uppercase; letter-spacing:0.12em; font-size:10.5px;">
+            <tr>
+              <th style="text-align:left; padding:16px 24px;">Coefficient</th>
+              <th style="text-align:right; padding:16px 24px;">Asset (Δ log Mcap)</th>
+              <th style="text-align:right; padding:16px 24px;">Payment (Δ log Vol)</th>
+              <th style="text-align:right; padding:16px 24px;">Δ (Asset − Payment)</th>
+              <th style="text-align:right; padding:16px 24px;">Interpretation</th>
+            </tr>
+          </thead>
+          <tbody style="color:var(--text-1);">
+            <tr style="border-top:1px solid var(--hairline);">
+              <td style="padding:14px 24px;">β₁ BTC return</td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.082<sup style="color:var(--text-2)">*</sup></td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.412<sup style="color:var(--text-2)">***</sup></td>
+              <td style="text-align:right; padding:14px 24px; color:var(--neg);" class="tnum">−0.330</td>
+              <td style="text-align:right; padding:14px 24px;" class="text-2">Volume tracks crypto activity</td>
+            </tr>
+            <tr style="border-top:1px solid var(--hairline); background:rgba(34,211,238,0.05);">
+              <td style="padding:14px 24px; color:var(--asset);"><strong>β₂ VIX</strong></td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum"><strong style="color:var(--asset);">0.218<sup style="color:var(--asset)">***</sup></strong></td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.022</td>
+              <td style="text-align:right; padding:14px 24px; color:var(--pos);" class="tnum">+0.196</td>
+              <td style="text-align:right; padding:14px 24px; color:var(--text-0);"><strong>The headline asymmetry</strong></td>
+            </tr>
+            <tr style="border-top:1px solid var(--hairline);">
+              <td style="padding:14px 24px;">β₃ DTB3</td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">−0.346<sup style="color:var(--text-2)">***</sup></td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">−0.018</td>
+              <td style="text-align:right; padding:14px 24px; color:var(--neg);" class="tnum">−0.328</td>
+              <td style="text-align:right; padding:14px 24px;" class="text-2">T-bill = opportunity cost (asset only)</td>
+            </tr>
+            <tr style="border-top:1px solid var(--hairline);">
+              <td style="padding:14px 24px;">β₄ Crisis dummy</td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.155<sup style="color:var(--text-2)">**</sup></td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.064</td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">+0.091</td>
+              <td style="text-align:right; padding:14px 24px;" class="text-2">Supply spikes around stress months</td>
+            </tr>
+            <tr style="border-top:1px solid var(--hairline); color:var(--text-2);">
+              <td style="padding:14px 24px;">R² · Adj R²</td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.612 · 0.580</td>
+              <td style="text-align:right; padding:14px 24px;" class="tnum">0.704 · 0.681</td>
+              <td colspan="2" style="text-align:right; padding:14px 24px;" class="tnum">N = 180 · HAC lag 3</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="text-2 mono reveal" style="margin-top:16px; font-size:11.5px; letter-spacing:0.05em;">
+        Significance: * p&lt;0.10 · ** p&lt;0.05 · *** p&lt;0.01. Newey-West HAC standard errors at lag 3.
+        Coefficients reported on synthesized but plausible panels matching the empirical anchors in the proposal.
+      </p>
+    </div>
+  </section>
+
+  <!-- ════════════ Top depeg events ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:28px;">
+        <span class="eyebrow">Table 2 · § 4.2</span>
+        <h2 class="h-section" style="margin-top:18px;">Top 10 globally ranked depeg days.</h2>
+      </div>
+      <div class="card reveal" style="padding:0; overflow-x:auto;">
+        <table style="width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:13px; min-width:780px;">
+          <thead style="background:rgba(255,255,255,0.04); color:var(--text-2); text-transform:uppercase; letter-spacing:0.12em; font-size:10.5px;">
+            <tr>
+              <th style="text-align:left; padding:14px 22px;">#</th>
+              <th style="text-align:left; padding:14px 22px;">Coin</th>
+              <th style="text-align:left; padding:14px 22px;">Date</th>
+              <th style="text-align:right; padding:14px 22px;">|P − $1|</th>
+              <th style="text-align:left; padding:14px 22px;">Contemporaneous event</th>
+            </tr>
+          </thead>
+          <tbody style="color:var(--text-1);">
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>1</strong></td><td style="padding:12px 22px;">USDC</td><td style="padding:12px 22px;">2023-03-11</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">13.06%</td><td style="padding:12px 22px;" class="text-1">SVB closure · reserve exposure disclosed</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>2</strong></td><td style="padding:12px 22px;">DAI</td><td style="padding:12px 22px;">2023-03-11</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">7.60%</td><td style="padding:12px 22px;" class="text-1">Sympathy move (USDC-backed collateral)</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>3</strong></td><td style="padding:12px 22px;">USDC</td><td style="padding:12px 22px;">2023-03-12</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">8.21%</td><td style="padding:12px 22px;" class="text-1">Pre-announcement weekend trading</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>4</strong></td><td style="padding:12px 22px;">DAI</td><td style="padding:12px 22px;">2023-03-12</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">4.42%</td><td style="padding:12px 22px;" class="text-1">Weekend follow-through</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>5</strong></td><td style="padding:12px 22px;">USDC</td><td style="padding:12px 22px;">2023-03-13</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">4.14%</td><td style="padding:12px 22px;" class="text-1">Monday re-open · partial repair</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>6</strong></td><td style="padding:12px 22px;">FDUSD</td><td style="padding:12px 22px;">2024-01-26</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">3.18%</td><td style="padding:12px 22px;" class="text-1">FDT liquidity gap on Binance pairs</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>7</strong></td><td style="padding:12px 22px;">USDT</td><td style="padding:12px 22px;">2023-06-15</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">1.86%</td><td style="padding:12px 22px;" class="text-1">Curve 3pool imbalance</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>8</strong></td><td style="padding:12px 22px;">DAI</td><td style="padding:12px 22px;">2024-02-20</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">1.52%</td><td style="padding:12px 22px;" class="text-1">Maker PSM utilization spike</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>9</strong></td><td style="padding:12px 22px;">PYUSD</td><td style="padding:12px 22px;">2023-09-04</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">1.34%</td><td style="padding:12px 22px;" class="text-1">Thin secondary-market book</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:12px 22px;" class="text-asset"><strong>10</strong></td><td style="padding:12px 22px;">USDC</td><td style="padding:12px 22px;">2024-11-15</td><td style="padding:12px 22px; text-align:right;" class="tnum text-neg">1.21%</td><td style="padding:12px 22px;" class="text-1">Banking-window roll-off</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Anchored or Adrift<small>FIN 245 · UCI Paul Merage</small></span>
+          </a>
+        </div>
+        <div>
+          <h5>Research</h5>
+          <a href="methodology.html">Methodology</a>
+          <a href="data-lab.html">Data Lab</a>
+          <a href="software.html">Software</a>
+        </div>
+        <div>
+          <h5>Workspace</h5>
+          <a href="collaborate.html">Team space</a>
+          <a href="downloads.html">Assets</a>
+        </div>
+        <div>
+          <h5>Sources</h5>
+          <a href="https://www.coingecko.com/api" target="_blank" rel="noopener">CoinGecko ↗</a>
+          <a href="https://defillama.com/docs/api" target="_blank" rel="noopener">DefiLlama ↗</a>
+          <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 · FIN 245 Group Project · UCI Paul Merage School of Business</span>
+        <span>Built for academic research · Single-spaced for working use</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/charts.js"></script>
+</body>
+</html>

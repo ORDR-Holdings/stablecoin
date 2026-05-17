@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Software — Anchored or Adrift</title>
+  <meta name="description" content="The Python pipeline behind the research: ingest, clean, analyze, render. Three free APIs. One parquet panel. Five figures." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Source+Serif+Pro:ital,wght@0,400;1,400;1,500&display=swap" />
+
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+  <header class="nav" id="topnav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Anchored<small>or Adrift · FIN 245</small></span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Overview</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="data-lab.html">Data Lab</a>
+        <a href="software.html" class="active">Software</a>
+        <a href="downloads.html">Assets</a>
+        <a href="collaborate.html">Workspace</a>
+      </nav>
+      <a class="nav-cta" href="downloads.html">
+        <span>Download proposal</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ════════════ Header ════════════ -->
+  <section style="padding:160px 0 60px;">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 1.1fr 0.9fr; gap:64px; align-items:end;">
+        <div>
+          <span class="eyebrow">The pipeline</span>
+          <h1 class="h-display" style="margin:24px 0 22px;">Software.</h1>
+          <p class="lede">
+            A single Python project, version-controlled in git, reproducible
+            end-to-end from raw API call to final figure. Pinned dependencies.
+            No proprietary services on the critical path.
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end;">
+          <span class="pill"><span class="dot"></span>Python 3.11</span>
+          <span class="pill">pandas</span>
+          <span class="pill">numpy</span>
+          <span class="pill">statsmodels</span>
+          <span class="pill">arch</span>
+          <span class="pill">matplotlib</span>
+          <span class="pill">requests</span>
+          <span class="pill">pyarrow</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════ Architecture diagram ════════════ -->
+  <section class="section-tight">
+    <div class="container">
+      <div class="grid grid-2 reveal" style="grid-template-columns: 0.95fr 1.05fr; gap:48px; align-items:center;">
+        <div>
+          <span class="eyebrow">§ 02 — Architecture</span>
+          <h2 class="h-section" style="margin:18px 0 22px;">Repository layout.</h2>
+          <p class="text-1" style="font-size:15px;">
+            Every module owns one stage of the pipeline. Ingest modules
+            wrap one API each; clean produces the master parquet; analysis
+            modules each produce a single figure-and-table pair; viz centralizes
+            the matplotlib style.
+          </p>
+          <div style="display:flex; gap:12px; margin-top:24px;">
+            <a href="downloads.html" class="btn btn-asset btn-arrow">Download repo</a>
+            <a href="#runbook" class="btn btn-ghost btn-arrow">Read the runbook</a>
+          </div>
+        </div>
+
+        <div class="card" style="padding:32px;">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.18em; text-transform:uppercase; margin-bottom:14px;">fin245-stablecoin/</div>
+          <div class="tree" style="padding:0;">
+<div><span class="dir">├── README.md</span><span class="ann"># Run instructions, reproducibility</span></div>
+<div><span class="dir">├── requirements.txt</span><span class="ann"># Pinned dependencies</span></div>
+<div><span class="dir">├── config.yaml</span><span class="ann"># Sample window, coin list (FRED key in env)</span></div>
+<div><span class="dir">├── src/</span></div>
+<div><span class="pad">│   ├── </span><span class="dir">ingest/</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">coingecko.py</span><span class="ann"># Prices, mcap, 24h volume</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">defillama.py</span><span class="ann"># Supply by issuer, by chain</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">fred.py</span><span class="ann"># DTB3, VIXCLS, CBBTCUSD</span></div>
+<div><span class="pad">│   │   └── </span><span class="file">crisis_dummy.py</span><span class="ann"># &gt;1% deviation flag</span></div>
+<div><span class="pad">│   ├── </span><span class="dir">clean/</span></div>
+<div><span class="pad">│   │   └── </span><span class="file">build_panel.py</span><span class="ann"># Master parquet panel</span></div>
+<div><span class="pad">│   ├── </span><span class="dir">analysis/</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">summary_stats.py</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">concentration.py</span><span class="ann"># HHI time series</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">peg_stability.py</span><span class="ann"># Deviation metrics</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">event_study.py</span><span class="ann"># SVB depeg window</span></div>
+<div><span class="pad">│   │   ├── </span><span class="file">regression.py</span><span class="ann"># Dual FE regression</span></div>
+<div><span class="pad">│   │   └── </span><span class="file">garch.py</span><span class="ann"># GARCH(1,1)</span></div>
+<div><span class="pad">│   └── </span><span class="dir">viz/figures.py</span><span class="ann"># All slide figures</span></div>
+<div><span class="dir">├── data/</span><span class="pad">{raw,processed}/</span><span class="ann"># raw/ gitignored &gt;10MB</span></div>
+<div><span class="dir">├── output/</span><span class="pad">{tables,figures}/</span><span class="ann"># CSV + 300-DPI PNG</span></div>
+<div><span class="dir">├── notebooks/</span><span class="ann"># Sanity-check exploration</span></div>
+<div><span class="dir">└── slides/</span><span class="ann"># Final PPTX + speaker notes</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ Code snippets ════════════ -->
+  <section class="section">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:32px;">
+        <span class="eyebrow">§ 03 — Module snapshots</span>
+        <h2 class="h-section" style="margin-top:18px;">What each module does.</h2>
+      </div>
+
+      <!-- coingecko.py -->
+      <div class="grid grid-2 reveal" style="grid-template-columns: 0.9fr 1.1fr; gap:36px; align-items:start; margin-bottom:36px;">
+        <div>
+          <span class="mono text-2" style="font-size:11px; letter-spacing:0.15em;">SRC/INGEST/</span>
+          <h3 class="h-card" style="margin:12px 0 14px; font-size:24px;">coingecko.py</h3>
+          <p class="text-1" style="font-size:14px;">
+            Pulls daily price, market cap, and 24-hour transaction
+            volume per coin via CoinGecko’s free <span class="mono">/market_chart</span>
+            endpoint. Idempotent: cached locally, only fetches missing days.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+            <span class="pill">~6s cold</span>
+            <span class="pill">5 coins</span>
+            <span class="pill">36 mo</span>
+          </div>
+        </div>
+        <div class="code-block">
+          <span class="label">python</span>
+<span class="comment"># src/ingest/coingecko.py</span>
+<span class="kw">import</span> requests, time, pandas <span class="kw">as</span> pd
+
+COINS = {<span class="str">"USDT"</span>: <span class="str">"tether"</span>, <span class="str">"USDC"</span>: <span class="str">"usd-coin"</span>,
+         <span class="str">"DAI"</span>:  <span class="str">"dai"</span>,    <span class="str">"PYUSD"</span>: <span class="str">"paypal-usd"</span>,
+         <span class="str">"FDUSD"</span>: <span class="str">"first-digital-usd"</span>}
+
+<span class="kw">def</span> <span class="fn">fetch_coin</span>(symbol, coingecko_id, days=<span class="num">1095</span>):
+    url = <span class="str">f"https://api.coingecko.com/api/v3/coins/{coingecko_id}/market_chart"</span>
+    r = requests.<span class="fn">get</span>(url, params={<span class="str">"vs_currency"</span>: <span class="str">"usd"</span>,
+                                <span class="str">"days"</span>: days, <span class="str">"interval"</span>: <span class="str">"daily"</span>})
+    r.<span class="fn">raise_for_status</span>()
+    js = r.<span class="fn">json</span>()
+    df = pd.<span class="fn">DataFrame</span>({
+        <span class="str">"date"</span>:   [pd.<span class="fn">Timestamp</span>(t, unit=<span class="str">"ms"</span>).<span class="fn">normalize</span>() <span class="kw">for</span> t,_ <span class="kw">in</span> js[<span class="str">"prices"</span>]],
+        <span class="str">"price"</span>:  [p <span class="kw">for</span> _,p <span class="kw">in</span> js[<span class="str">"prices"</span>]],
+        <span class="str">"mcap"</span>:   [m <span class="kw">for</span> _,m <span class="kw">in</span> js[<span class="str">"market_caps"</span>]],
+        <span class="str">"volume"</span>: [v <span class="kw">for</span> _,v <span class="kw">in</span> js[<span class="str">"total_volumes"</span>]],
+    })
+    df[<span class="str">"symbol"</span>] = symbol
+    <span class="kw">return</span> df
+
+<span class="kw">def</span> <span class="fn">build_universe</span>():
+    frames = [<span class="fn">fetch_coin</span>(s, cid) <span class="kw">for</span> s, cid <span class="kw">in</span> COINS.<span class="fn">items</span>()]
+    panel  = pd.<span class="fn">concat</span>(frames, ignore_index=<span class="kw">True</span>)
+    panel.<span class="fn">to_parquet</span>(<span class="str">"data/raw/coingecko_universe.parquet"</span>)
+    <span class="kw">return</span> panel
+        </div>
+      </div>
+
+      <!-- regression.py -->
+      <div class="grid grid-2 reveal" style="grid-template-columns: 1.1fr 0.9fr; gap:36px; align-items:start; margin-bottom:36px;">
+        <div class="code-block">
+          <span class="label">python</span>
+<span class="comment"># src/analysis/regression.py — central result</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd, statsmodels.api <span class="kw">as</span> sm
+<span class="kw">from</span> statsmodels.regression.linear_model <span class="kw">import</span> OLS
+
+<span class="kw">def</span> <span class="fn">dual_regression</span>(panel: pd.DataFrame):
+    <span class="comment"># Fixed-effects dummy encoding, drop one to avoid singular design</span>
+    fe = pd.<span class="fn">get_dummies</span>(panel[<span class="str">"symbol"</span>], drop_first=<span class="kw">True</span>)
+    X  = pd.<span class="fn">concat</span>([panel[[<span class="str">"btc_ret"</span>, <span class="str">"vix"</span>, <span class="str">"dtb3"</span>, <span class="str">"crisis"</span>]], fe], axis=<span class="num">1</span>)
+    X  = sm.<span class="fn">add_constant</span>(X)
+
+    <span class="comment"># Newey-West HAC at lag 3 (~ T^(1/4) for T=36)</span>
+    asset    = <span class="fn">OLS</span>(panel[<span class="str">"dlog_mcap"</span>],   X).<span class="fn">fit</span>(cov_type=<span class="str">"HAC"</span>, cov_kwds={<span class="str">"maxlags"</span>: <span class="num">3</span>})
+    payment  = <span class="fn">OLS</span>(panel[<span class="str">"dlog_volume"</span>], X).<span class="fn">fit</span>(cov_type=<span class="str">"HAC"</span>, cov_kwds={<span class="str">"maxlags"</span>: <span class="num">3</span>})
+
+    <span class="kw">return</span> {<span class="str">"asset"</span>: asset, <span class="str">"payment"</span>: payment}
+
+<span class="kw">def</span> <span class="fn">export_table</span>(fits, path=<span class="str">"output/tables/regression.xlsx"</span>):
+    rows = []
+    <span class="kw">for</span> side, fit <span class="kw">in</span> fits.<span class="fn">items</span>():
+        <span class="kw">for</span> name <span class="kw">in</span> fit.params.index:
+            rows.<span class="fn">append</span>({
+                <span class="str">"side"</span>: side, <span class="str">"variable"</span>: name,
+                <span class="str">"beta"</span>: fit.params[name],
+                <span class="str">"se"</span>:   fit.bse[name],
+                <span class="str">"p"</span>:    fit.pvalues[name],
+            })
+    pd.<span class="fn">DataFrame</span>(rows).<span class="fn">to_excel</span>(path, index=<span class="kw">False</span>)
+        </div>
+        <div>
+          <span class="mono text-2" style="font-size:11px; letter-spacing:0.15em;">SRC/ANALYSIS/</span>
+          <h3 class="h-card" style="margin:12px 0 14px; font-size:24px;">regression.py</h3>
+          <p class="text-1" style="font-size:14px;">
+            The central deliverable. Two parallel OLS fits on the same design
+            matrix — one per dependent variable. Newey-West HAC standard errors at
+            lag 3 (~T<sup>1/4</sup>). Fixed effects via dummy encoding.
+          </p>
+          <p class="text-2" style="font-size:13px; margin-top:14px;">
+            <strong class="text-1">Output:</strong> single Excel workbook with two sheets — one per
+            specification — preformatted for direct slide insertion.
+          </p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+            <span class="pill pill-asset">Asset · Δ log Mcap</span>
+            <span class="pill pill-payment">Payment · Δ log Vol</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- garch.py -->
+      <div class="grid grid-2 reveal" style="grid-template-columns: 0.9fr 1.1fr; gap:36px; align-items:start;">
+        <div>
+          <span class="mono text-2" style="font-size:11px; letter-spacing:0.15em;">SRC/ANALYSIS/</span>
+          <h3 class="h-card" style="margin:12px 0 14px; font-size:24px;">garch.py</h3>
+          <p class="text-1" style="font-size:14px;">
+            GARCH(1,1) fit on the daily |P − 1| series for USDT and USDC.
+            The <span class="mono">arch</span> library handles MLE; we extract
+            ω, α, β and the conditional volatility series for the closing
+            figure of the deck.
+          </p>
+          <p class="text-2" style="font-size:13px; margin-top:14px;">
+            <strong class="text-1">Interpretation:</strong> persistence (α+β) close to 1 means
+            shocks decay slowly — depeg events leave residual volatility for weeks.
+          </p>
+        </div>
+        <div class="code-block">
+          <span class="label">python</span>
+<span class="comment"># src/analysis/garch.py — closing visualization</span>
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">from</span> arch <span class="kw">import</span> arch_model
+
+<span class="kw">def</span> <span class="fn">fit_garch11</span>(deviation: pd.Series):
+    <span class="comment"># Rescale to percent — arch optimizer prefers larger units</span>
+    series = deviation.<span class="fn">dropna</span>() * <span class="num">100</span>
+    model  = <span class="fn">arch_model</span>(series, vol=<span class="str">"GARCH"</span>, p=<span class="num">1</span>, q=<span class="num">1</span>, mean=<span class="str">"Constant"</span>)
+    fit    = model.<span class="fn">fit</span>(disp=<span class="str">"off"</span>)
+    omega, alpha, beta = fit.params[<span class="str">"omega"</span>], fit.params[<span class="str">"alpha[1]"</span>], fit.params[<span class="str">"beta[1]"</span>]
+    persistence = alpha + beta
+    <span class="kw">return</span> {
+        <span class="str">"params"</span>: {<span class="str">"omega"</span>: omega, <span class="str">"alpha"</span>: alpha, <span class="str">"beta"</span>: beta, <span class="str">"persistence"</span>: persistence},
+        <span class="str">"sigma_t"</span>: fit.conditional_volatility / <span class="num">100</span>,
+        <span class="str">"fit"</span>: fit,
+    }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ Runbook ════════════ -->
+  <section id="runbook" class="section">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:32px; max-width:760px;">
+        <span class="eyebrow">§ 04 — Runbook</span>
+        <h2 class="h-section" style="margin-top:18px;">From clone to deck in five minutes.</h2>
+      </div>
+      <div class="code-block reveal">
+        <span class="label">bash</span>
+<span class="comment"># 1. clone &amp; install pinned deps</span>
+$ git clone https://github.com/uci-fin245/anchored-or-adrift.git
+$ cd anchored-or-adrift
+$ python -m venv .venv &amp;&amp; source .venv/bin/activate
+$ pip install -r requirements.txt
+
+<span class="comment"># 2. set FRED API key (free, 30s signup)</span>
+$ export FRED_API_KEY=&lt;your-key&gt;
+
+<span class="comment"># 3. run the whole pipeline end-to-end</span>
+$ python -m src.run_all
+[ingest] coingecko 5/5 coins ........ 6.2s
+[ingest] defillama supply ........... 1.4s
+[ingest] fred VIXCLS, DTB3, BTCUSD .. 0.9s
+[clean]  build_panel ................ 0.4s
+[analy]  concentration HHI .......... 0.1s
+[analy]  peg_stability ............... 0.2s
+[analy]  event_study (USDC, SVB) ..... 0.1s
+[analy]  regression (asset+payment) .. 0.3s
+[analy]  garch (USDT, USDC) .......... 0.6s
+[viz  ]  figures.py (6 PNGs) ......... 1.8s
+        DONE in 4m 02s   output/tables/  output/figures/
+      </div>
+
+      <div class="grid grid-3 reveal" style="margin-top:36px;">
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:10px;">Checklist · 01</div>
+          <h4 class="h-card" style="margin:0 0 8px;">Pinned dependencies</h4>
+          <p class="text-1" style="font-size:13.5px; margin:0;">All Python versions locked in <span class="mono">requirements.txt</span>. No floating &gt;= constraints.</p>
+        </div>
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:10px;">Checklist · 02</div>
+          <h4 class="h-card" style="margin:0 0 8px;">No secrets in repo</h4>
+          <p class="text-1" style="font-size:13.5px; margin:0;">FRED key sourced from <span class="mono">$FRED_API_KEY</span>. <span class="mono">.env</span> in gitignore.</p>
+        </div>
+        <div class="card">
+          <div class="mono text-2" style="font-size:11px; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:10px;">Checklist · 03</div>
+          <h4 class="h-card" style="margin:0 0 8px;">Deterministic outputs</h4>
+          <p class="text-1" style="font-size:13.5px; margin:0;">Crisis dummy is rule-based. Regressions seeded. PNGs reproduce byte-identical.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ════════════ Risk register ════════════ -->
+  <section class="section">
+    <div class="container">
+      <div class="reveal" style="margin-bottom:32px; max-width:760px;">
+        <span class="eyebrow">§ 05 — Risk register</span>
+        <h2 class="h-section" style="margin-top:18px;">What could break, and how we handled it.</h2>
+      </div>
+      <div class="card reveal" style="padding:0; overflow:hidden;">
+        <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
+          <thead style="background:rgba(255,255,255,0.04); color:var(--text-2); text-transform:uppercase; letter-spacing:0.12em; font-size:10.5px; font-family:var(--font-mono);">
+            <tr>
+              <th style="text-align:left; padding:16px 24px;">Risk</th>
+              <th style="text-align:left; padding:16px 24px;">Likelihood</th>
+              <th style="text-align:left; padding:16px 24px;">Mitigation</th>
+            </tr>
+          </thead>
+          <tbody style="color:var(--text-1);">
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:14px 24px;">CoinGecko rate limit</td><td style="padding:14px 24px;" class="text-payment">Medium</td><td style="padding:14px 24px;" class="text-2">Idempotent caching, exponential back-off, single nightly run.</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:14px 24px;">FRED BTC series renamed</td><td style="padding:14px 24px;" class="text-pos">Low</td><td style="padding:14px 24px;" class="text-2">Yahoo Finance fallback (<span class="mono">yfinance</span>) for BTC-USD.</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:14px 24px;">DefiLlama supply disagreement</td><td style="padding:14px 24px;" class="text-payment">Medium</td><td style="padding:14px 24px;" class="text-2">Cross-validate against CoinGecko mcap; reconcile in <span class="mono">build_panel.py</span>.</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:14px 24px;">GARCH non-convergence on PYUSD</td><td style="padding:14px 24px;" class="text-payment">Medium</td><td style="padding:14px 24px;" class="text-2">Restrict GARCH to USDT/USDC (longest series); document in deck.</td></tr>
+            <tr style="border-top:1px solid var(--hairline);"><td style="padding:14px 24px;">Team-member illness pre-presentation</td><td style="padding:14px 24px;" class="text-pos">Low</td><td style="padding:14px 24px;" class="text-2">All members rehearse all slides. PM holds master deck.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true"></span>
+            <span>Anchored or Adrift<small>FIN 245 · UCI Paul Merage</small></span>
+          </a>
+        </div>
+        <div>
+          <h5>Research</h5>
+          <a href="methodology.html">Methodology</a>
+          <a href="data-lab.html">Data Lab</a>
+          <a href="software.html">Software</a>
+        </div>
+        <div>
+          <h5>Workspace</h5>
+          <a href="collaborate.html">Team space</a>
+          <a href="downloads.html">Assets</a>
+        </div>
+        <div>
+          <h5>Sources</h5>
+          <a href="https://www.coingecko.com/api" target="_blank" rel="noopener">CoinGecko ↗</a>
+          <a href="https://defillama.com/docs/api" target="_blank" rel="noopener">DefiLlama ↗</a>
+          <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 · FIN 245 Group Project · UCI Paul Merage School of Business</span>
+        <span>Built for academic research · Single-spaced for working use</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

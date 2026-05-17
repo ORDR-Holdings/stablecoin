@@ -8,6 +8,45 @@
   const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 12);
   document.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Inject mobile burger button next to the CTA (or at end of nav-inner if no CTA).
+  const inner = nav.querySelector('.nav-inner');
+  if (inner && !inner.querySelector('.nav-burger')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-burger';
+    btn.setAttribute('aria-label', 'Toggle menu');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line class="b-top" x1="4" y1="7" x2="20" y2="7"/><line class="b-mid" x1="4" y1="12" x2="20" y2="12"/><line class="b-bot" x1="4" y1="17" x2="20" y2="17"/></svg>';
+    const brand = inner.querySelector('.brand');
+    if (brand && brand.nextSibling) inner.insertBefore(btn, brand.nextSibling);
+    else inner.appendChild(btn);
+
+    const toggle = () => {
+      const open = nav.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.classList.toggle('nav-locked', open);
+    };
+    btn.addEventListener('click', toggle);
+
+    // Close the drawer when any in-drawer link is tapped.
+    nav.querySelectorAll('.nav-links a, .nav-cta').forEach((a) => {
+      a.addEventListener('click', () => {
+        if (nav.classList.contains('is-open')) toggle();
+      });
+    });
+
+    // Close on Escape.
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) toggle();
+    });
+
+    // Close if we resize back to desktop while open.
+    const mq = window.matchMedia('(min-width: 921px)');
+    mq.addEventListener?.('change', (e) => {
+      if (e.matches && nav.classList.contains('is-open')) toggle();
+    });
+  }
 })();
 
 (function initReveal() {
